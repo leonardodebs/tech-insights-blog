@@ -181,8 +181,27 @@ jobs:
         with:
           path: './dist'
 
+      # Primeira tentativa de publicar. NAO bloqueia: o deploy do Pages falha de
+      # forma transitoria com "Deployment failed, try again later" mesmo com o
+      # artefato enviado com sucesso. Aconteceu em 28/11 e de novo em 03/12/2026,
+      # e nas duas vezes a mesma publicacao funcionou minutos depois, sem
+      # nenhuma mudanca. Sem repeticao, o post fica so na home (que le do
+      # Supabase ao vivo) e a pagina propria dele responde 404, quebrando o
+      # botao Compartilhar.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Esperar antes de repetir o deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      # Segunda e ultima tentativa, esta sim bloqueante: se falhar aqui, o job
+      # falha e o job avisar-falha abre a issue.
+      - name: Deploy to GitHub Pages (2a tentativa)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
   # Rede de segurança para QUALQUER passo que falhe.
