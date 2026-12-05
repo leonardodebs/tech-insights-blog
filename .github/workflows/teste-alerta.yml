@@ -1,0 +1,31 @@
+name: "TESTE - Verificar alertas por email"
+
+# Workflow temporario, so disparo manual. Existe para confirmar que a
+# notificacao por email chega de verdade, nos DOIS caminhos:
+#   1. falha de workflow  -> email do Actions
+#   2. issue aberta pelo bot -> email do Watch (Issues)
+# Deve ser removido assim que o teste confirmar o recebimento.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  testar-alerta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir issue de teste
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "TESTE: confirmando alerta por email" \
+            --body "Issue de teste criada por um workflow temporario para confirmar que a notificacao chega por email. Pode fechar."
+
+      - name: Falhar de proposito
+        run: |
+          echo "Falha intencional para testar a notificacao do Actions."
+          exit 1
