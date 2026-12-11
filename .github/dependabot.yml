@@ -12,6 +12,16 @@ updates:
       dev-dependencies:
         dependency-type: "development"
         update-types: ["minor", "patch"]
+      # Mesma lógica para dependências de produção. Sem este grupo, cada
+      # patch de produção virava um PR próprio: em 10/12/2026 havia 15 PRs
+      # abertos, o mais antigo de 21/09, e ninguém conseguia triar o monte.
+      #
+      # Majors ficam DE FORA dos dois grupos de propósito: continuam vindo
+      # em PR individual, porque quebra de compatibilidade precisa ser lida
+      # uma a uma, não aprovada em lote.
+      producao:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
 
