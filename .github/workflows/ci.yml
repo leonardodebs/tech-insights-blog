@@ -1,0 +1,58 @@
+name: "CI - Validar Pull Request"
+
+# Por que este workflow existe:
+#
+# Ate 10/12/2026 nenhum workflow tinha gatilho `pull_request`. Testes, build e
+# audit rodavam so depois do merge, na main. Resultado pratico: todo PR do
+# Dependabot chegava sem nenhum sinal, nao dava para saber se quebrava o build
+# sem mergear e torcer, e 15 PRs ficaram parados, o mais antigo desde 21/09.
+#
+# Os passos aqui espelham o deploy.yml de proposito. Verde neste workflow
+# significa que o deploy vai passar depois do merge; se divergirem, um PR verde
+# pode quebrar a publicacao, que e exatamente o que se quer evitar.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # Um push novo no PR cancela a validacao anterior: so o ultimo commit importa.
+  group: "ci-${{ github.event.pull_request.number }}"
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Audit dependencies (bloqueia em high de producao)
+        # Mesmo rigor do deploy.yml. Um PR que introduza vulnerabilidade high
+        # em dependencia servida ao visitante fica vermelho aqui, antes do
+        # merge, em vez de travar a publicacao depois.
+        run: |
+          echo "## 🔍 npm audit (dependências de produção)" >> "$GITHUB_STEP_SUMMARY"
+          npm audit --omit=dev >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          npm audit --omit=dev --audit-level=high
+
+      - name: Build Site
+        # SEM secrets de propósito: PR do Dependabot nao recebe secrets do
+        # repositorio, entao o build precisa funcionar sem eles. Verificado:
+        # a geracao estatica le src/data/posts.json, nao o Supabase.
+        run: npm run build
