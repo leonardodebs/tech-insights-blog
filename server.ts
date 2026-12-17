@@ -6,7 +6,9 @@ import path from "path";
 import fs from "fs/promises";
 import helmet from "helmet";
 import compression from "compression";
-import he from "he";
+// he 2.0.0 deixou de ter export default (virou ESM com exports nomeados).
+// Com o import default, o processo nem sobe: "does not provide an export named default".
+import { encode as heEncode } from "he";
 import crypto from "crypto";
 
 /** URL pública do site, usada para montar links canônicos sem refletir o Host. */
@@ -122,15 +124,15 @@ async function startServer() {
         let html = await fs.readFile(indexPath, "utf-8");
 
         // Sanitize data for injection
-        const safeTitle = he.encode(post.title);
-        const safeExcerpt = he.encode(post.excerpt);
+        const safeTitle = heEncode(post.title);
+        const safeExcerpt = heEncode(post.excerpt);
 
         // URL canônica montada a partir de uma constante do servidor, NUNCA do
         // cabeçalho Host nem de req.originalUrl (achado A-02). Ambos são
         // controlados por quem faz a requisição e iam crus para dentro de um
         // atributo HTML, permitindo escapar do content com uma aspa e injetar
         // script. Escapada também, por defesa em profundidade.
-        const safeUrl = he.encode(`${BASE_URL}/posts/${post.id}/`);
+        const safeUrl = heEncode(`${BASE_URL}/posts/${post.id}/`);
 
         // Inject meta tags
         html = html.replace(/<title>.*?<\/title>/, `<title>${safeTitle} | Tech Insights</title>`);
@@ -169,7 +171,10 @@ async function startServer() {
   } else {
     // Serve static files in production
     app.use(express.static(path.resolve(process.cwd(), "dist")));
-    app.get("*", (req, res) => {
+    // Express 5 adotou path-to-regexp v8, que rejeita o curinga puro "*"
+    // (lança "Missing parameter name"). Um middleware final faz o mesmo papel
+    // de fallback do SPA sem depender da sintaxe de rota curinga.
+    app.use((req, res) => {
       res.sendFile(path.resolve(process.cwd(), "dist/index.html"));
     });
   }

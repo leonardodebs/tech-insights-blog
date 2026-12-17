@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Terminal, Cpu, Cloud, Github, Twitter, Mail, Sun, Moon, Menu, X, Lock } from 'lucide-react';
+import { Terminal, Cpu, Cloud, Mail, Sun, Moon, Menu, X, Lock } from 'lucide-react';
+// Ícones de marca saíram do lucide no major 1.x; ver src/components/BrandIcons.tsx
+import { Github, Twitter } from './BrandIcons';
 import { useTheme } from '../contexts/ThemeContext';
 import { motion, AnimatePresence } from 'motion/react';
 

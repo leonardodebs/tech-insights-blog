@@ -8,7 +8,9 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import { stripLeadingTitleAndSummary } from './lib/postContent';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Search, Share2, Check, Twitter, Linkedin, Loader2 } from 'lucide-react';
+import { ArrowLeft, Search, Share2, Check, Loader2 } from 'lucide-react';
+// Ícones de marca saíram do lucide no major 1.x; ver src/components/BrandIcons.tsx
+import { Twitter, Linkedin } from './components/BrandIcons';
 import { supabase } from './lib/supabase';
 
 const PAGE_SIZE = 12;
