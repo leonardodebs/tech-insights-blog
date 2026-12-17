@@ -3,13 +3,25 @@ import { Link } from 'react-router-dom';
 import { Cookie } from 'lucide-react';
 
 /**
- * Aviso de cookies com carregamento condicional do Google Analytics.
+ * Aviso de cookies com Google Analytics em Consent Mode v2.
  *
- * Decisão de implementação: o script do GA4 só é injetado APÓS o aceite. A
- * abordagem mais comum (Consent Mode com analytics_storage negado) ainda carrega
- * o gtag.js, o que entrega o IP do visitante ao Google antes de qualquer
- * manifestação dele. Para a LGPD, não fazer a requisição é posição mais
- * defensável do que fazê-la e não gravar cookie.
+ * MUDANÇA DE POSTURA (16/12/2026). Até aqui o gtag.js só era injetado APÓS o
+ * aceite, e quem recusasse ou ignorasse o banner era invisível. Como ignorar é
+ * o comportamento mais comum, o Analytics acumulou zero dado por semanas, sem
+ * distinguir "ninguém visitou" de "visitaram e não consentiram".
+ *
+ * Agora o gtag.js carrega sempre, com TODOS os tipos de armazenamento negados
+ * por padrão, e o aceite apenas promove analytics_storage para granted.
+ *
+ * O custo dessa troca é real e precisa ficar explícito: o IP do visitante chega
+ * ao Google antes de qualquer manifestação dele. Em compensação, sem o aceite
+ * nenhum cookie é gravado e os envios são anônimos, sem identificador que ligue
+ * uma visita à seguinte. O texto do banner e a Política de Privacidade foram
+ * reescritos para descrever exatamente isto; se este arquivo mudar de novo, os
+ * dois precisam acompanhar, sob pena de o site declarar algo que não pratica.
+ *
+ * ads_data_redaction e url_passthrough acompanham a recomendação do Google para
+ * o modo negado: sem dados de anúncio e sem depender de cookie para atribuição.
  *
  * O ID de medição vem de VITE_GA_MEASUREMENT_ID, com fallback para o ID atual
  * do projeto — assim o comportamento não muda para quem fizer build sem a env.
@@ -26,14 +38,39 @@ declare global {
   }
 }
 
-function loadAnalytics() {
-  // Evita injeção duplicada em re-render ou ao aceitar duas vezes.
+/**
+ * Carrega o gtag.js com tudo negado por padrão.
+ *
+ * A ORDEM aqui é o ponto crítico do Consent Mode: o `consent default` precisa
+ * entrar no dataLayer ANTES de o gtag.js executar. Invertido, o script assume
+ * consentimento concedido e grava cookie antes de qualquer escolha.
+ *
+ * O default fica no bundle (origem 'self') e não num <script> inline no
+ * index.html porque a CSP do site declara `script-src 'self'
+ * https://www.googletagmanager.com`, sem 'unsafe-inline'. Um inline no <head>
+ * seria bloqueado, e afrouxar a CSP por causa disto sairia mais caro do que o
+ * punhado de milissegundos que ele adiantaria.
+ */
+function iniciarAnalytics() {
+  // Evita injeção duplicada em re-render.
   if (document.getElementById('ga-script')) return;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() {
     window.dataLayer!.push(arguments);
   };
+
+  window.gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    // Segura os envios por até meio segundo à espera de um `update`, para a
+    // escolha de quem já decidiu antes valer já no primeiro page_view.
+    wait_for_update: 500,
+  });
+  window.gtag('set', 'ads_data_redaction', true);
+  window.gtag('set', 'url_passthrough', true);
 
   const script = document.createElement('script');
   script.id = 'ga-script';
@@ -42,13 +79,14 @@ function loadAnalytics() {
   document.head.appendChild(script);
 
   window.gtag('js', new Date());
-  window.gtag('consent', 'update', {
-    analytics_storage: 'granted',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-  });
   window.gtag('config', GA_ID, { anonymize_ip: true });
+}
+
+/** Promove ou rebaixa apenas analytics_storage; anúncios seguem sempre negados. */
+function atualizarConsentimento(consent: Consent) {
+  window.gtag?.('consent', 'update', {
+    analytics_storage: consent === 'granted' ? 'granted' : 'denied',
+  });
 }
 
 /** Remove os cookies do GA4 ao revogar o consentimento. */
@@ -67,11 +105,12 @@ export default function CookieConsent() {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY) as Consent | null;
-    if (saved === 'granted') {
-      loadAnalytics();
-    } else if (saved !== 'denied') {
-      setVisible(true); // nunca decidiu: pergunta
-    }
+
+    // O gtag.js sobe sempre, com tudo negado. Quem nunca decidiu e quem recusou
+    // ficam no estado negado: sem cookie, com envio anônimo.
+    iniciarAnalytics();
+    if (saved === 'granted') atualizarConsentimento('granted');
+    if (saved === null) setVisible(true); // nunca decidiu: pergunta
 
     // Permite reabrir o aviso pelo rodapé.
     const reopen = () => setVisible(true);
@@ -82,11 +121,8 @@ export default function CookieConsent() {
   const decide = (consent: Consent) => {
     localStorage.setItem(STORAGE_KEY, consent);
     setVisible(false);
-    if (consent === 'granted') {
-      loadAnalytics();
-    } else {
-      clearAnalyticsCookies();
-    }
+    atualizarConsentimento(consent);
+    if (consent === 'denied') clearAnalyticsCookies();
   };
 
   return (
@@ -118,8 +154,9 @@ export default function CookieConsent() {
             <div className="flex gap-3 flex-1">
               <Cookie className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
               <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                Uso cookies do Google Analytics apenas para saber quais assuntos têm audiência.
-                Se você recusar, o script nem é carregado e nada seu é coletado. Detalhes na{' '}
+                Uso o Google Analytics apenas para saber quais assuntos têm audiência.
+                Se você recusar, nenhum cookie é gravado e a medição continua anônima, sem
+                ligar uma visita sua à seguinte. Detalhes na{' '}
                 <Link
                   to="/privacidade"
                   className="text-emerald-600 dark:text-emerald-400 underline underline-offset-2"

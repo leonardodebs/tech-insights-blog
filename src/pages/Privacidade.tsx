@@ -5,10 +5,12 @@ import Layout from '../components/Layout';
 /**
  * Política de Privacidade.
  *
- * O conteúdo descreve exatamente o que a auditoria técnica constatou que o site
- * faz: GA4 como único tratamento, cookies apenas após consentimento, nenhum
- * formulário e nenhum dado pessoal coletado diretamente. Declarar mais do que
- * se pratica cria exposição legal em vez de reduzi-la.
+ * O conteúdo descreve exatamente o que o site faz: GA4 como único tratamento,
+ * em Consent Mode v2, cookies apenas após consentimento, nenhum formulário e
+ * nenhum dado pessoal coletado diretamente. Declarar mais do que se pratica
+ * cria exposição legal em vez de reduzi-la, e declarar menos é pior ainda:
+ * desde 16/12/2026 o script de análise carrega para todo visitante, e esta
+ * página precisa dizer isso com todas as letras.
  */
 export default function Privacidade() {
   const navigate = useNavigate();
@@ -47,7 +49,7 @@ export default function Privacidade() {
             O site <strong>não possui formulários, cadastro de leitores, newsletter ou comentários</strong>.
             Nenhum dado pessoal é solicitado a você para ler o conteúdo.
           </p>
-          <p>O único tratamento existente é de métricas de audiência, e apenas se você consentir:</p>
+          <p>O único tratamento existente é de métricas de audiência:</p>
           <ul>
             <li>
               <strong>Google Analytics 4</strong> — páginas visitadas, tempo de permanência, origem
@@ -56,8 +58,24 @@ export default function Privacidade() {
             </li>
           </ul>
           <p>
-            Se você recusar os cookies, <strong>o script de análise não é carregado</strong> e nenhuma
-            métrica sua é coletada.
+            O script de análise é carregado para todo visitante, o que significa que o Google
+            recebe seu endereço IP já no primeiro acesso. O que muda com a sua escolha é o
+            tratamento depois disso:
+          </p>
+          <ul>
+            <li>
+              <strong>Se você aceitar</strong> — cookies <code>_ga</code> são gravados e suas
+              visitas passam a ser reconhecidas entre si, formando uma sessão.
+            </li>
+            <li>
+              <strong>Se você recusar ou não responder</strong> — <strong>nenhum cookie é
+              gravado</strong> e a medição é anônima: cada acesso é contado isoladamente, sem
+              identificador que ligue uma visita sua à seguinte.
+            </li>
+          </ul>
+          <p>
+            Em nenhum dos dois casos há armazenamento para fins de publicidade: os consentimentos
+            de anúncios permanecem negados sempre, inclusive para quem aceita.
           </p>
 
           <h2>3. Base legal e finalidade</h2>
@@ -94,7 +112,7 @@ export default function Privacidade() {
             <li><strong>GitHub Pages</strong> (Microsoft) — hospedagem e entrega das páginas;</li>
             <li><strong>Fastly</strong> — rede de distribuição de conteúdo;</li>
             <li><strong>Google Fonts</strong> — fornecimento das fontes tipográficas;</li>
-            <li><strong>Google Analytics</strong> — métricas, apenas com consentimento;</li>
+            <li><strong>Google Analytics</strong> — métricas; o script carrega sempre, mas só grava cookie com consentimento;</li>
             <li><strong>Supabase</strong> — banco de dados que armazena os artigos.</li>
           </ul>
           <p>
@@ -135,8 +153,9 @@ export default function Privacidade() {
           </p>
           <p>
             Observação prática: como o site não mantém cadastro, na maioria dos casos não há dado
-            pessoal seu identificável para localizar. Se quiser apenas interromper a coleta de
-            métricas, a via mais direta é recusar os cookies no rodapé.
+            pessoal seu identificável para localizar. Recusar os cookies no rodapé impede que suas
+            visitas sejam vinculadas entre si; para não enviar nada ao Google, é preciso bloquear
+            o domínio <code>googletagmanager.com</code> no navegador ou usar um bloqueador.
           </p>
 
           <h2>8. Segurança</h2>
