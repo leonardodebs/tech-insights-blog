@@ -37,6 +37,11 @@ jobs:
         # dentro dos ranges ^ e mudar o build silenciosamente.
         run: npm ci
 
+      - name: Checar tipos
+        # O vite build so transpila, nao checa tipos. Sem este passo, PR de
+        # typescript ou de @types/* ficava verde sem ter sido verificado.
+        run: npm run lint
+
       - name: Run tests
         run: npm test
 
