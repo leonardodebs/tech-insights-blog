@@ -92,4 +92,4 @@ Se o item 1 responder algo diferente de 401, a guarda não está ativa — não 
 ## Limitações conhecidas
 
 - **Limite de taxa em memória**: o estado do `trigger-blog-post` não é compartilhado entre instâncias nem sobrevive a cold start. Contém abuso trivial, não é controle rígido. Um limite durável exigiria tabela no Postgres registrando a última execução por usuário.
-- **CORS fixo em `https://leonardodebs.github.io`**: ao migrar para domínio próprio (semana 2 do roadmap), atualizar `ALLOWED_ORIGIN` em `_shared/guard.ts`.
+- **CORS fixo em `https://blog.leonardodebs.dev`**: se o endereço do site mudar, atualizar `ALLOWED_ORIGIN` em `_shared/guard.ts` e publicar as duas funções de novo.

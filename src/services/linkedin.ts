@@ -8,11 +8,12 @@
  * thumbnail via LinkedIn Images API só para anexar um post do tipo "article".
  */
 import { Post } from "../types";
+import { SITE_URL } from "../lib/site";
 
 // Formato YYYYMM exigido pela API. Atualizar periodicamente — ver
 // https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api
 const LINKEDIN_API_VERSION = "202607";
-const BASE_URL = "https://leonardodebs.github.io/tech-insights-blog";
+const BASE_URL = SITE_URL;
 
 // Limite defensivo — a API rejeita commentary excessivamente longo
 // (FIELD_LENGTH_TOO_LONG). Não há um número exato documentado publicamente,

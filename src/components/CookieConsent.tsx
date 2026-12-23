@@ -79,7 +79,12 @@ function iniciarAnalytics() {
   document.head.appendChild(script);
 
   window.gtag('js', new Date());
-  window.gtag('config', GA_ID, { anonymize_ip: true });
+  window.gtag('config', GA_ID, {
+    anonymize_ip: true,
+    // O padrão ('auto') gravaria o _ga em .leonardodebs.dev, compartilhado com
+    // o portfólio e fora do alcance de clearAnalyticsCookies.
+    cookie_domain: window.location.hostname,
+  });
 }
 
 /** Promove ou rebaixa apenas analytics_storage; anúncios seguem sempre negados. */

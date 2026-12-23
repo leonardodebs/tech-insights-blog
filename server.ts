@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { runAutomation } from "./src/services/automation.ts";
+import { SITE_URL } from "./src/lib/site.ts";
 import path from "path";
 import fs from "fs/promises";
 import helmet from "helmet";
@@ -12,7 +13,7 @@ import { encode as heEncode } from "he";
 import crypto from "crypto";
 
 /** URL pública do site, usada para montar links canônicos sem refletir o Host. */
-const BASE_URL = "https://leonardodebs.github.io/tech-insights-blog";
+const BASE_URL = SITE_URL;
 
 /**
  * Compara o token em tempo constante (achado A-07). O `!==` interrompe na

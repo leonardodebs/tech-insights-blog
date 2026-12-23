@@ -16,6 +16,7 @@
  * de quem gerou o texto.
  */
 import { GoogleGenAI } from "@google/genai";
+import { SITE_URL } from "../lib/site";
 
 export interface ResultadoPost {
   title: string;
@@ -238,7 +239,7 @@ function gerarComOpenRouter(args: ArgsGeracao): Promise<ResultadoPost> {
     lerChave("OPENROUTER_API_KEY"),
     process.env.OPENROUTER_MODEL?.trim() || "openrouter/free",
     {
-      "HTTP-Referer": "https://leonardodebs.github.io/tech-insights-blog/",
+      "HTTP-Referer": `${SITE_URL}/`,
       "X-Title": "TechPulse AI",
     },
     args,

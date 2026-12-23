@@ -4,8 +4,9 @@
  */
 import fs from "fs";
 import path from "path";
+import { SITE_URL } from "../src/lib/site";
 
-const BASE_URL = "https://leonardodebs.github.io/tech-insights-blog";
+const BASE_URL = SITE_URL;
 const DIST_DIR = path.resolve(process.cwd(), "dist");
 const POSTS_PATH = path.resolve(process.cwd(), "src/data/posts.json");
 

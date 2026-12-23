@@ -15,8 +15,9 @@ import path from "path";
 import { marked } from "marked";
 import { stripLeadingTitleAndSummary } from "../src/lib/postContent";
 import { sanitizeHtml } from "../src/lib/sanitizeHtml";
+import { SITE_URL } from "../src/lib/site";
 
-const BASE_URL = "https://leonardodebs.github.io/tech-insights-blog";
+const BASE_URL = SITE_URL;
 const DIST_DIR = path.resolve(process.cwd(), "dist");
 const POSTS_PATH = path.resolve(process.cwd(), "src/data/posts.json");
 
