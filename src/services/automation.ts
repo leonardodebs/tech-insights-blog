@@ -214,7 +214,7 @@ export function findEmDashFields(result: Record<string, unknown> | null | undefi
 
 /**
  * Remove travessão de um texto substituindo pela pontuação adequada ao contexto.
- * O Claude Haiku reincide no travessão em certos temas mesmo com a instrução
+ * O modelo reincide no travessão em certos temas mesmo com a instrução
  * explícita de não usar. Em vez de rejeitar o post inteiro (o que já travou uma
  * geração diária), corrigimos automaticamente antes de validar — o resultado
  * respeita a regra de estilo e o conteúdo não se perde.

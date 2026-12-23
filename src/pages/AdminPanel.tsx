@@ -167,7 +167,7 @@ export default function AdminPanel({ onLogout, mfaEnrolled, onMfaChange }: Admin
             Painel de Controle
           </h1>
           <p className="text-zinc-500">
-            Gerencie os posts do TechPulse AI. Os posts são gerados automaticamente toda segunda-feira às 8h (Brasília).
+            Gerencie os posts do TechPulse AI. Os posts são gerados automaticamente todos os dias, à noite (Brasília).
           </p>
         </motion.div>
 
@@ -208,7 +208,7 @@ export default function AdminPanel({ onLogout, mfaEnrolled, onMfaChange }: Admin
               </div>
               <div>
                 <h2 className="font-bold text-white">Gerar Novo Post</h2>
-                <p className="text-xs text-zinc-500">Via GitHub Actions + Claude AI</p>
+                <p className="text-xs text-zinc-500">Via GitHub Actions + Gemini</p>
               </div>
             </div>
 
@@ -238,7 +238,7 @@ export default function AdminPanel({ onLogout, mfaEnrolled, onMfaChange }: Admin
             <div className="mt-4 p-3 bg-zinc-800/50 rounded-xl">
               <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <Clock className="w-3.5 h-3.5 text-emerald-500/70" />
-                <span>Próxima geração automática: <strong className="text-zinc-400">Segunda-feira às 8h00 (BRT)</strong></span>
+                <span>Próxima geração automática: <strong className="text-zinc-400">todos os dias, à noite (BRT)</strong></span>
               </div>
             </div>
           </motion.div>

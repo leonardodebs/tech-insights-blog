@@ -133,7 +133,7 @@ for (const post of posts) {
   });
 
   // Renderiza o corpo do artigo. O conteúdo nasce de fontes externas (RSS)
-  // processadas pelo Claude, então NÃO é confiável: sanitizamos o HTML com o
+  // processadas pelo modelo, então NÃO é confiável: sanitizamos o HTML com o
   // mesmo rehype-sanitize do SPA (B-02). Remove o título e o resumo do início
   // do content, pois são renderizados separadamente abaixo (a partir de
   // post.title e post.excerpt) — senão apareceriam duplicados.

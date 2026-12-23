@@ -3,7 +3,7 @@
  *
  * Fecha o achado B-02: o generate-post-pages.ts injetava `marked.parse()` cru
  * no HTML estático, assumindo "conteúdo confiável". O conteúdo, porém, nasce de
- * fontes externas (RSS) processadas pelo Claude — uma injeção de prompt poderia
+ * fontes externas (RSS) processadas pelo modelo — uma injeção de prompt poderia
  * fazer um `<script>` ou `<img onerror>` chegar ao post e executar no HTML
  * estático, ANTES do React montar. Um admin (mesma origin, sessão em
  * localStorage) que visitasse a página teria a sessão roubada.

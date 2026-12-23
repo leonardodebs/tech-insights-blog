@@ -47,7 +47,7 @@ jobs:
       - name: Run tests
         # Roda ANTES da geração do post: se algo na nossa lógica quebrou
         # (validação, saneamento de markdown, formatação do LinkedIn), falha
-        # rápido, sem gastar a chamada da API do Claude nem tentar publicar
+        # rápido, sem gastar a chamada à API de IA nem tentar publicar
         # no LinkedIn com código potencialmente quebrado. Bloqueia o deploy
         # como um todo — diferente do npm audit abaixo, isto testa nossa
         # própria lógica, não dependências de terceiros.
@@ -109,7 +109,7 @@ jobs:
           if [ "$EXISTING" -eq "0" ]; then
             BODY="Falha detectada em $TODAY.\n\nVerifique os [logs do workflow](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) para detalhes.\n\n"
             if [ "${{ steps.generate.outcome }}" == "failure" ]; then
-              BODY="${BODY}❌ **Geração de post falhou.**\nPossíveis causas:\n- API do Claude sobrecarregada (529)\n- Chave ANTHROPIC_API_KEY expirada ou inválida\n- Validação de qualidade não aprovada após todas as tentativas\n\n"
+              BODY="${BODY}❌ **Geração de post falhou.**\nPossíveis causas:\n- Gemini, OpenRouter e Groq indisponíveis ou sem cota\n- GEMINI_API_KEY, OPENROUTER_API_KEY ou GROQ_API_KEY expirada ou inválida\n- Validação de qualidade não aprovada após todas as tentativas\n\n"
             fi
             if [ "${{ steps.linkedin.outcome }}" == "failure" ]; then
               BODY="${BODY}❌ **Publicação no LinkedIn falhou.**\nPossíveis causas:\n- LINKEDIN_ACCESS_TOKEN expirado (expira a cada ~60 dias, sem renovação automática — é preciso refazer a autorização OAuth manualmente)\n- Permissões do app do LinkedIn revogadas\n- Erro transitório da API do LinkedIn\n\n"
