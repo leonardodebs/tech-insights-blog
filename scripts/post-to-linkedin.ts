@@ -10,6 +10,7 @@
 import fs from "fs";
 import path from "path";
 import { postToLinkedIn } from "../src/services/linkedin";
+import { SITE_URL } from "../src/lib/site";
 import { Post } from "../src/types";
 
 const POSTS_PATH = path.resolve(process.cwd(), "src/data/posts.json");
@@ -33,7 +34,7 @@ async function main() {
     console.log("🧪 DRY RUN — nada será publicado. Payload que seria enviado:");
     console.log("Legenda:", latest.linkedinCaption);
     console.log("Hashtags:", latest.linkedinHashtags);
-    console.log(`Link: https://leonardodebs.github.io/tech-insights-blog/posts/${latest.id}/`);
+    console.log(`Link: ${SITE_URL}/posts/${latest.id}/`);
     return;
   }
 

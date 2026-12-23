@@ -22,7 +22,7 @@ describe("buildCommentary", () => {
     const commentary = buildCommentary(fakePost());
     expect(commentary).toContain("Legenda de teste.");
     expect(commentary).toContain("#Teste");
-    expect(commentary).toContain("https://leonardodebs.github.io/tech-insights-blog/posts/post-test123/");
+    expect(commentary).toContain("https://blog.leonardodebs.dev/posts/post-test123/");
   });
 
   it("escapa parênteses na legenda (regressão do bug de truncamento silencioso)", () => {
@@ -38,7 +38,7 @@ describe("buildCommentary", () => {
     expect(commentary).toContain("\\(3-6 meses de refatoração\\)");
     // E o mais importante: hashtags e link continuam presentes depois deles
     expect(commentary).toContain("#Teste");
-    expect(commentary).toContain("https://leonardodebs.github.io/tech-insights-blog/posts/post-test123/");
+    expect(commentary).toContain("https://blog.leonardodebs.dev/posts/post-test123/");
   });
 
   it("escapa colchetes, chaves, arroba e demais caracteres reservados do little format", () => {
@@ -74,6 +74,6 @@ describe("buildCommentary", () => {
     const commentary = buildCommentary(fakePost());
     expect(commentary).toContain("Artigo completo com os detalhes técnicos:");
     // O chamativo deve vir imediatamente antes do link, na mesma linha em bloco
-    expect(commentary).toContain("Artigo completo com os detalhes técnicos:\nhttps://leonardodebs.github.io/tech-insights-blog/posts/post-test123/");
+    expect(commentary).toContain("Artigo completo com os detalhes técnicos:\nhttps://blog.leonardodebs.dev/posts/post-test123/");
   });
 });

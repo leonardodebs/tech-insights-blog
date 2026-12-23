@@ -13,7 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 /** Origem única autorizada a chamar estas funções pelo navegador. */
-const ALLOWED_ORIGIN = "https://leonardodebs.github.io";
+const ALLOWED_ORIGIN = "https://blog.leonardodebs.dev";
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,

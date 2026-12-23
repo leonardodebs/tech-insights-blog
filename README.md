@@ -12,7 +12,7 @@
     <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
   </p>
 
-  <p><a href="https://leonardodebs.github.io/tech-insights-blog/">🌐 Ver o blog ao vivo</a></p>
+  <p><a href="https://blog.leonardodebs.dev/">🌐 Ver o blog ao vivo</a></p>
 </div>
 
 ---
@@ -124,7 +124,7 @@ tech-insights-blog/
 │   ├── manage-posts.yml           # Manual: excluir post por ID → rebuild → deploy
 │   └── deploy.yml                 # Deploy a cada push na main
 ├── public/robots.txt
-├── vite.config.ts                 # base: '/tech-insights-blog/'
+├── vite.config.ts                 # base: '/'
 └── package.json
 ```
 
@@ -138,7 +138,7 @@ O site é uma SPA React, o que por padrão entrega ao Googlebot um HTML vazio. P
 - Injeta `<title>`, `description`, meta tags Open Graph/Twitter e `canonical` por post.
 - Adiciona links estáticos para todos os posts na homepage, permitindo que o crawler descubra cada URL a partir da página inicial.
 
-URL de um post: `https://leonardodebs.github.io/tech-insights-blog/posts/{id}/`
+URL de um post: `https://blog.leonardodebs.dev/posts/{id}/`
 
 ---
 
