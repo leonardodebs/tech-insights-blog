@@ -5,10 +5,8 @@ import { supabase } from '../lib/supabase';
 /**
  * Troca de senha dentro do painel, para o usuário já autenticado.
  *
- * Usa supabase.auth.updateUser({ password }), que atua sobre a sessão atual —
- * não depende do fluxo de e-mail de recuperação, que neste app não tem página
- * de destino (o link cai numa tela vazia com otp_expired). Assim a senha é
- * trocada sem sair do painel e sem e-mail.
+ * Usa supabase.auth.updateUser({ password }), que atua sobre a sessão atual.
+ * Serve ao painel e ao fluxo de recuperação por e-mail (src/lib/recuperacao.ts).
  */
 const MIN_LEN = 10;
 

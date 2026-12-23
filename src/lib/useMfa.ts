@@ -42,7 +42,12 @@ export function useMfaStatus(): { status: MfaStatus; refresh: () => void } {
   useEffect(() => {
     refresh();
     // Reavalia quando o auth muda (login, verify, logout).
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => refresh());
+    // O setTimeout é obrigatório: o supabase-js espera este callback terminar
+    // antes de concluir verify/updateUser, e refresh() espera a operação em
+    // curso. Chamado direto, os dois se esperam e a tela trava em "Verificando".
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      setTimeout(refresh, 0);
+    });
     return () => subscription.unsubscribe();
   }, [refresh]);
 

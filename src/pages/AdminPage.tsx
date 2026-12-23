@@ -3,7 +3,9 @@ import { supabase } from '../lib/supabase';
 import AdminLogin from './AdminLogin';
 import AdminPanel from './AdminPanel';
 import MfaChallenge from './MfaChallenge';
+import ChangePassword from '../components/ChangePassword';
 import { useMfaStatus } from '../lib/useMfa';
+import { lerRecuperacao, limparRecuperacao } from '../lib/recuperacao';
 import { Loader2, Terminal } from 'lucide-react';
 
 function Splash() {
@@ -22,7 +24,13 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   // null = ainda verificando
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null);
+  const [recuperando, setRecuperando] = useState(() => lerRecuperacao() === 'pendente');
   const { status: mfa, refresh: refreshMfa } = useMfaStatus();
+
+  const encerrarRecuperacao = () => {
+    limparRecuperacao();
+    setRecuperando(false);
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -62,6 +70,7 @@ export default function AdminPage() {
     } catch {
       /* limpa a UI de qualquer forma */
     }
+    encerrarRecuperacao();
     setSession(null);
   };
 
@@ -105,6 +114,25 @@ export default function AdminPage() {
   // fator ANTES de liberar o painel. É o que impede o bypass do MFA.
   if (mfa.state === 'needs-challenge') {
     return <MfaChallenge onVerified={() => refreshMfa()} onCancel={handleLogout} />;
+  }
+
+  // Chegou pelo link de recuperação. Fica depois do MFA de propósito: o link do
+  // e-mail substitui a senha, nunca o segundo fator.
+  if (recuperando) {
+    return (
+      <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center gap-4 p-4">
+        <div className="w-full max-w-md">
+          <ChangePassword />
+        </div>
+        <button
+          type="button"
+          onClick={encerrarRecuperacao}
+          className="px-4 py-2 text-sm text-zinc-400 hover:text-white border border-zinc-700 rounded-lg transition-colors"
+        >
+          Ir para o painel
+        </button>
+      </div>
+    );
   }
 
   // aal2 verificado, ou nenhum fator cadastrado (aal1/aal1). No segundo caso,
