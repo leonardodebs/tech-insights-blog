@@ -10,11 +10,11 @@ export default defineConfig(({mode}) => {
     base: '/',
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     build: {
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           /*
             Separa bibliotecas grandes e estáveis em chunks próprios (achado
@@ -23,11 +23,13 @@ export default defineConfig(({mode}) => {
             navegador do visitante recorrente. react-markdown fica isolado
             porque só é usado na leitura de um post, não na listagem.
           */
-          manualChunks: {
-            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-            'supabase': ['@supabase/supabase-js'],
-            'markdown': ['react-markdown', 'rehype-raw', 'rehype-sanitize'],
-            'motion': ['motion'],
+          codeSplitting: {
+            groups: [
+              { name: 'react-vendor', test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/, priority: 2 },
+              { name: 'supabase', test: /[\\/]node_modules[\\/]@supabase[\\/]/ },
+              { name: 'markdown', test: /[\\/]node_modules[\\/](react-markdown|rehype-raw|rehype-sanitize)[\\/]/ },
+              { name: 'motion', test: /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
+            ],
           },
         },
       },

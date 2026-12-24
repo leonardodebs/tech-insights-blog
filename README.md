@@ -4,8 +4,8 @@
 
   <p>
     <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" />
-    <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+    <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white" />
     <img alt="TailwindCSS" src="https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
     <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ECF8E?style=flat-square&logo=supabase&logoColor=white" />
     <img alt="Gemini" src="https://img.shields.io/badge/Google-Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" />
@@ -160,7 +160,7 @@ O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa p
 | Tecnologia | Versão | Uso |
 |---|---|---|
 | React | 19 | Framework principal |
-| Vite | 6 | Bundler e dev server |
+| Vite | 8 | Bundler e dev server |
 | TailwindCSS | 4 | Estilização utility-first |
 | Motion (Framer) | 12 | Animações e transições |
 | React Router DOM | 7 | Roteamento SPA (HashRouter) |
