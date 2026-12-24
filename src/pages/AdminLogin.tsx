@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Terminal, Lock, Mail, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Terminal, Lock, Mail, Eye, EyeOff, Loader2, AlertCircle, Check } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { lerRecuperacao, limparRecuperacao } from '../lib/recuperacao';
 
 interface AdminLoginProps {
   onLogin: () => void;
@@ -12,11 +13,17 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [error, setError] = useState(() =>
+    lerRecuperacao() === 'erro'
+      ? 'O link de recuperação é inválido ou expirou. Peça um novo abaixo.'
+      : '',
+  );
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setAviso('');
     setIsLoading(true);
 
     try {
@@ -31,6 +38,36 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
       }
 
       onLogin();
+    } catch {
+      setError('Erro de conexão. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRecuperar = async () => {
+    setError('');
+    setAviso('');
+    if (!email) {
+      setError('Preencha o email acima para receber o link.');
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
+      });
+      if (err) {
+        setError(
+          err.status === 429
+            ? 'Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo.'
+            : 'Não foi possível enviar o link. Tente novamente.',
+        );
+        return;
+      }
+      limparRecuperacao();
+      // Não confirma se a conta existe, para não revelar emails cadastrados.
+      setAviso('Se este email tiver acesso, o link chega em alguns minutos. Confira também o spam.');
     } catch {
       setError('Erro de conexão. Tente novamente.');
     } finally {
@@ -126,6 +163,16 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
               </motion.div>
             )}
 
+            {aviso && (
+              <div
+                role="status"
+                className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm"
+              >
+                <Check className="w-4 h-4 flex-shrink-0" />
+                {aviso}
+              </div>
+            )}
+
             {/* Submit */}
             <button
               type="submit"
@@ -141,6 +188,15 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
               ) : (
                 'Entrar no Painel'
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRecuperar}
+              disabled={isLoading}
+              className="w-full text-sm text-zinc-400 hover:text-white disabled:text-zinc-600 transition-colors"
+            >
+              Esqueci minha senha
             </button>
           </form>
 
