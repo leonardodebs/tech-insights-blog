@@ -8,7 +8,7 @@
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" />
     <img alt="TailwindCSS" src="https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
     <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ECF8E?style=flat-square&logo=supabase&logoColor=white" />
-    <img alt="Claude" src="https://img.shields.io/badge/Claude-Haiku%204.5-D97757?style=flat-square&logo=anthropic&logoColor=white" />
+    <img alt="Gemini" src="https://img.shields.io/badge/Google-Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" />
     <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
   </p>
 
@@ -21,14 +21,14 @@
 
 O **TechPulse AI** transforma feeds RSS de fontes técnicas de referência em análises aprofundadas, escritas com o ângulo de um engenheiro sênior: foco em trade-offs de arquitetura, sem jargão de marketing.
 
-Todo dia às **18:00 (BRT)**, um único workflow executa o ciclo completo:
+Todos os dias, à noite (BRT), um único workflow executa o ciclo completo:
 
 ```
-Feeds RSS → Claude gera o artigo → Quality Gate → posts.json + Supabase
+Feeds RSS → Gemini gera o artigo → Quality Gate → posts.json + Supabase
                                                         ↓
                               Build com SSG → Deploy GitHub Pages
                                                         ↓
-                                          Publicação no LinkedIn
+                                          Publicação no LinkedIn (opcional, hoje desligada)
 ```
 
 Nenhuma etapa exige ação manual. Se algo falhar, uma Issue é aberta automaticamente no repositório com o diagnóstico.
@@ -39,13 +39,13 @@ Nenhuma etapa exige ação manual. Se algo falhar, uma Issue é aberta automatic
 
 | Funcionalidade | Descrição |
 |---|---|
-| **🤖 Motor de IA** | **Claude Haiku 4.5** (`@anthropic-ai/sdk`) via *tool use*, que garante JSON estruturalmente válido em toda resposta |
+| **🤖 Motor de IA** | **Gemini** (`@google/genai`) com resposta em JSON estruturado; **OpenRouter** e **Groq** assumem automaticamente se ele falhar |
 | **🎯 Rotação de categorias** | A cada execução escolhe a categoria menos publicada nos últimos 21 posts, evitando concentração em um só tema |
 | **📡 RSS por categoria** | Feeds segmentados por tema, priorizando as fontes da categoria alvo do dia + feeds gerais como complemento |
 | **🛡️ Quality Gate** | Valida tamanho mínimo, seções obrigatórias, termos técnicos, ausência de jargão de marketing, travessão e fontes com link real |
 | **🔁 Retry com feedback** | Até **5 tentativas**; cada reprovação devolve ao modelo o motivo exato para correção na tentativa seguinte |
 | **🔗 Fontes com link** | Cada fonte citada vira link markdown real para o artigo original, usando a URL vinda do feed |
-| **💼 Cross-post LinkedIn** | Publica automaticamente no LinkedIn com legenda própria para a rede, hashtags e link para o artigo |
+| **💼 Cross-post LinkedIn** | Opcional, hoje desligado: publica no LinkedIn com legenda própria para a rede, hashtags e link para o artigo |
 | **🔍 SEO / SSG** | Gera página HTML estática por post com o conteúdo pré-renderizado, meta tags OG e canonical |
 | **🗺️ Sitemap + RSS** | `sitemap-posts.xml` e `rss.xml` regerados a cada build |
 | **📊 Google Analytics** | GA4 integrado, vinculado ao Google Search Console |
@@ -62,7 +62,7 @@ Nenhuma etapa exige ação manual. Se algo falhar, uma Issue é aberta automatic
       ↓
 [Feeds RSS da categoria + feeds gerais → título, resumo e URL de cada notícia]
       ↓
-[Claude Haiku 4.5, tool "publish_post" com schema obrigatório]
+[Gemini, com OpenRouter e Groq de reserva, resposta em JSON estruturado]
       ↓
 [title, excerpt, category, tags, content, linkedinCaption, linkedinHashtags]
       ↓
@@ -70,7 +70,7 @@ Nenhuma etapa exige ação manual. Se algo falhar, uma Issue é aberta automatic
       ↓
 [posts.json + Supabase]
       ↓
-[Build SSG → GitHub Pages] + [Publicação no LinkedIn]
+[Build SSG → GitHub Pages] + [Publicação no LinkedIn, se ligada]
 ```
 
 ### Quality Gate: o que reprova um artigo
@@ -104,7 +104,7 @@ tech-insights-blog/
 │   │   ├── AdminPage.tsx          # Roteamento da área admin
 │   │   └── AdminPanel.tsx         # Dashboard: stats, gerar post, gerenciar acervo
 │   ├── services/
-│   │   ├── automation.ts          # Motor de IA: RSS → Claude → Quality Gate → posts.json
+│   │   ├── automation.ts          # Motor de IA: RSS → LLM → Quality Gate → posts.json
 │   │   └── linkedin.ts            # Publicação via LinkedIn Posts API
 │   ├── contexts/ThemeContext.tsx  # Provider de dark/light mode
 │   ├── lib/supabase.ts            # Client Supabase configurado via env
@@ -144,7 +144,9 @@ URL de um post: `https://blog.leonardodebs.dev/posts/{id}/`
 
 ## 💼 Integração com o LinkedIn
 
-Na mesma chamada em que gera o artigo, o Claude também produz `linkedinCaption` (legenda adaptada ao formato da rede: gancho nas primeiras linhas, parágrafos curtos, sem markdown) e `linkedinHashtags`. Isso evita uma segunda chamada à API.
+> **Hoje desligada.** Só roda se a variável de repositório `ENABLE_LINKEDIN` for `true` e o token estiver válido.
+
+Na mesma chamada em que gera o artigo, o modelo também produz `linkedinCaption` (legenda adaptada ao formato da rede: gancho nas primeiras linhas, parágrafos curtos, sem markdown) e `linkedinHashtags`. Isso evita uma segunda chamada à API.
 
 O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa por escape do **little text format** do LinkedIn, onde caracteres como `( ) [ ] { } @ #` são reservados para sintaxe de menção e precisam ser escapados, sob risco do texto ser truncado silenciosamente.
 
@@ -171,13 +173,13 @@ O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa p
 ### Backend / Automação
 | Tecnologia | Versão | Uso |
 |---|---|---|
-| `@anthropic-ai/sdk` | 0.98 | SDK oficial da Claude API |
+| `@google/genai` | 3 | SDK oficial do Gemini (OpenRouter e Groq via HTTP) |
 | `rss-parser` | 3.13 | Parsing de feeds RSS |
 | `marked` | 18 | Markdown → HTML no build (SSG) |
 | Express | 4 | Servidor HTTP local |
 | Helmet | 8 | Security headers |
 | `tsx` | 4 | Execução de TypeScript no Node |
-| Vitest | 2 | Testes unitários |
+| Vitest | 5 | Testes unitários |
 | GitHub Actions | n/a | CI/CD e automação de conteúdo |
 
 ---
@@ -185,8 +187,8 @@ O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa p
 ## ⚙️ GitHub Actions Workflows
 
 ### `auto-blog.yml`: Ciclo Diário Completo
-- **Trigger**: `cron '0 21 * * *'` (18:00 BRT) + `workflow_dispatch`
-- **Passos**: Checkout → Install → `runAutomation()` → **Post no LinkedIn** → Build → Commit `posts.json` → Deploy para GitHub Pages
+- **Trigger**: `cron '55 19 * * *'` (o GitHub costuma atrasar, então sai à noite no horário de Brasília) + `workflow_dispatch`
+- **Passos**: Checkout → Install → `runAutomation()` → Post no LinkedIn (se ligado) → Build → Commit `posts.json` → Deploy para GitHub Pages
 - **Resiliência**: as etapas de geração e de LinkedIn usam `continue-on-error`, então uma falha nelas nunca derruba o build/deploy do site. Falhas abrem uma Issue com o diagnóstico (sem duplicar issue no mesmo dia).
 
 ### `manage-posts.yml`: Gerenciamento Manual
@@ -203,7 +205,9 @@ O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa p
 
 | Secret | Descrição |
 |---|---|
-| `ANTHROPIC_API_KEY` | Chave da Claude API ([console.anthropic.com](https://console.anthropic.com)) |
+| `GEMINI_API_KEY` | Chave do Gemini, provedor principal ([aistudio.google.com](https://aistudio.google.com)) |
+| `OPENROUTER_API_KEY` | Chave do OpenRouter, primeira reserva |
+| `GROQ_API_KEY` | Chave do Groq, segunda reserva |
 | `LINKEDIN_ACCESS_TOKEN` | Token OAuth do LinkedIn (expira em ~60 dias) |
 | `LINKEDIN_PERSON_URN` | URN do perfil autor das publicações (`urn:li:person:...`) |
 | `VITE_SUPABASE_URL` | URL do projeto Supabase |
@@ -262,8 +266,8 @@ Mostra no console exatamente o payload que seria enviado, sem chamar a API.
 ## 🤝 Créditos
 
 - **Idealização e Autor**: Leonardo Pereira Debs
-- **Contato**: [leonardodebs@gmail.com](mailto:leonardodebs@gmail.com) · [GitHub](https://github.com/leonardodebs) · [LinkedIn](https://www.linkedin.com/in/leonardodebs/)
+- **Contato**: [leonardodebs@gmail.com](mailto:leonardodebs@gmail.com) · [GitHub](https://github.com/leonardodebs) · [LinkedIn](https://www.linkedin.com/in/leonardo-debs/)
 
 ---
 
-© 2026 TechPulse AI. Built with Claude & React.
+© 2026 TechPulse AI. Built with Gemini & React.

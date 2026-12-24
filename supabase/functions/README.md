@@ -14,12 +14,12 @@ O ganho real deste versionamento, portanto, é menos "criar a autorização" e m
 - Garantir política **fail closed** (configuração ausente nega acesso, nunca libera)
 - Restringir **CORS** a uma origem única em vez de `*`
 - Validar o formato de `postId` antes de repassá-lo ao workflow, que o consome em shell/jq
-- Impor **limite de taxa** no disparo que gera custo na API Anthropic
+- Impor **limite de taxa** no disparo, que consome cota das APIs de IA
 
 | Função | O que protege |
 |---|---|
 | `manage-posts` | Exclusão de post. Recebe `postId` do cliente, então valida o formato antes de repassar ao workflow (defesa contra injeção de argumento) |
-| `trigger-blog-post` | Geração manual de post. Abuso gera custo direto na API Anthropic, por isso tem limite de taxa por admin |
+| `trigger-blog-post` | Geração manual de post. Abuso consome cota das APIs de IA, por isso tem limite de taxa por admin |
 
 ## Secrets
 

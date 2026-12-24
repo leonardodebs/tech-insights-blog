@@ -141,7 +141,7 @@ export default function Layout({
           </nav>
         </div>
         <div className="max-w-4xl mx-auto px-6 mt-8 pt-8 border-t border-zinc-200 dark:border-zinc-800/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-600">
-          <span>© 2026 TechPulse AI. Feito com Claude &amp; React</span>
+          <span>© 2026 TechPulse AI. Feito com Gemini &amp; React</span>
           <span className="flex items-center gap-1.5">
             <Lock className="w-3 h-3" />
             Análise só com consentimento

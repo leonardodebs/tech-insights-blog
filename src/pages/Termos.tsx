@@ -28,7 +28,7 @@ export default function Termos() {
           <FileText className="w-6 h-6 text-emerald-500" />
           <h1 className="text-3xl font-bold text-zinc-900 dark:text-white">Termos de Uso</h1>
         </div>
-        <p className="text-sm text-zinc-500 mb-10">Última atualização: 24 de julho de 2026</p>
+        <p className="text-sm text-zinc-500 mb-10">Última atualização: 23 de dezembro de 2026</p>
 
         <div className="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-3 prose-p:text-zinc-700 dark:prose-p:text-zinc-300 prose-li:text-zinc-700 dark:prose-li:text-zinc-300">
           <h2>1. Sobre este site</h2>
@@ -41,8 +41,9 @@ export default function Termos() {
           <h2>2. Conteúdo gerado por inteligência artificial</h2>
           <p>
             Os artigos publicados aqui são <strong>produzidos automaticamente por um modelo de
-            linguagem</strong> (Claude, da Anthropic), a partir da leitura de feeds RSS públicos de
-            fontes técnicas. Não há revisão editorial humana de cada publicação antes de ir ao ar.
+            linguagem</strong>, a partir da leitura de feeds RSS públicos de fontes técnicas. O modelo
+            principal é o Gemini, do Google; se ele falhar, a geração usa modelos acessados via
+            OpenRouter ou Groq. Não há revisão editorial humana de cada publicação antes de ir ao ar.
           </p>
           <p>Isso tem consequências que você precisa considerar:</p>
           <ul>
