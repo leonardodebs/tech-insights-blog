@@ -5,7 +5,7 @@
  *   1. Criar a tabela no Supabase executando supabase/schema.sql
  *   2. Definir as variáveis de ambiente:
  *      VITE_SUPABASE_URL=https://<project>.supabase.co
- *      SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+ *      SUPABASE_SECRET_KEY=<chave sb_secret_...>
  *
  * Executar: npx tsx scripts/migrate-posts-to-supabase.ts
  */
@@ -15,10 +15,10 @@ import fs from "fs";
 import path from "path";
 
 const url = process.env.VITE_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!url || !key) {
-  console.error("❌ Defina VITE_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY antes de executar.");
+  console.error("❌ Defina VITE_SUPABASE_URL e SUPABASE_SECRET_KEY antes de executar.");
   process.exit(1);
 }
 

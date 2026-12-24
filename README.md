@@ -211,8 +211,8 @@ O `linkedin.ts` monta o post e publica via `POST /rest/posts`. A legenda passa p
 | `LINKEDIN_ACCESS_TOKEN` | Token OAuth do LinkedIn (expira em ~60 dias) |
 | `LINKEDIN_PERSON_URN` | URN do perfil autor das publicações (`urn:li:person:...`) |
 | `VITE_SUPABASE_URL` | URL do projeto Supabase |
-| `VITE_SUPABASE_ANON_KEY` | Chave anônima do Supabase (exposta ao browser) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Chave de serviço do Supabase (uso exclusivo no backend) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública do Supabase, `sb_publishable_...` (exposta ao browser) |
+| `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, `sb_secret_...` (uso exclusivo no backend) |
 
 ---
 

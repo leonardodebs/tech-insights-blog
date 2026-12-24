@@ -591,7 +591,7 @@ export async function runAutomation(targetCategory?: string | null) {
   fs.writeFileSync(POSTS_PATH, JSON.stringify(existingPosts, null, 2));
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   let falhaSupabase = "";
 
   if (supabaseUrl && supabaseKey) {
@@ -612,7 +612,7 @@ export async function runAutomation(targetCategory?: string | null) {
       console.log(`☁️ Post sincronizado com Supabase.`);
     }
   } else {
-    falhaSupabase = "VITE_SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY não definidos";
+    falhaSupabase = "VITE_SUPABASE_URL ou SUPABASE_SECRET_KEY não definidos";
     console.warn(`⚠️ ${falhaSupabase} — post salvo apenas em posts.json.`);
   }
 

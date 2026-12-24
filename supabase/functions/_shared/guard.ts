@@ -11,6 +11,7 @@
  * ausente nunca deve resultar em acesso liberado.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { lerChavePublica } from "./chaves.ts";
 
 /** Origem única autorizada a chamar estas funções pelo navegador. */
 const ALLOWED_ORIGIN = "https://blog.leonardodebs.dev";
@@ -82,14 +83,14 @@ export async function requireAdmin(
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.error("SUPABASE_URL ou SUPABASE_ANON_KEY ausentes no ambiente.");
+  const chavePublica = lerChavePublica((nome) => Deno.env.get(nome));
+  if (!supabaseUrl || !chavePublica) {
+    console.error("SUPABASE_URL ou chave pública ausentes no ambiente.");
     return { error: jsonResponse({ error: "Erro de configuração do servidor." }, 500) };
   }
 
   // Cliente com o JWT do chamador: getUser() valida a assinatura no servidor.
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  const supabase = createClient(supabaseUrl, chavePublica, {
     global: { headers: { Authorization: authHeader } },
   });
 
