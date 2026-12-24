@@ -5,7 +5,7 @@ import {
   AlertCircle, Clock, RefreshCw, TrendingUp, FileText, 
   Zap, Calendar, ArrowLeft, Trash2
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { chavePublica, supabase } from '../lib/supabase';
 import MfaEnroll from '../components/MfaEnroll';
 import ChangePassword from '../components/ChangePassword';
 
@@ -30,7 +30,6 @@ interface PostRow {
 }
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const SUPABASE_ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
 export default function AdminPanel({ onLogout, mfaEnrolled, onMfaChange }: AdminPanelProps) {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -89,7 +88,7 @@ export default function AdminPanel({ onLogout, mfaEnrolled, onMfaChange }: Admin
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${session.access_token}`,
-            'apikey': SUPABASE_ANON,
+            'apikey': chavePublica,
           },
         }
       );
@@ -368,7 +367,7 @@ async function handleDeletePost(id: string, title: string) {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`,
-          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY as string,
+          'apikey': chavePublica,
         },
         body: JSON.stringify({ action: 'delete', postId: id })
       }

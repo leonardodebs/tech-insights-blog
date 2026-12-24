@@ -31,7 +31,7 @@ Confirmados no dashboard do projeto em 24/07/2026:
 | `ADMIN_EMAILS` | Allowlist de admins, separada por vírgula | ✅ Já existe (18/03/2026) — confirmar o valor |
 | `GITHUB_REPO` | Opcional. Padrão: `leonardodebs/tech-insights-blog` | — |
 | `GITHUB_REF` | Opcional. Padrão: `main` | — |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | Injetados automaticamente pela plataforma | Não criar manualmente |
+| `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEYS` | Injetados automaticamente pela plataforma | Não criar manualmente |
 
 O `guard.ts` lê `GITHUB_PAT` e mantém fallback para `GITHUB_TOKEN`, para não quebrar caso o secret seja renomeado no futuro.
 

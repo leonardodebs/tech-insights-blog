@@ -55,7 +55,7 @@ async function startServer() {
   // API Route to trigger automation (for testing in preview)
   app.post("/api/trigger-automation", async (req, res) => {
     // Guarda fail-closed (B-05). Este endpoint dispara a geração de post, que
-    // usa SUPABASE_SERVICE_ROLE_KEY e as chaves de IA. Sem auth, quem
+    // usa a chave secreta do Supabase e as de IA. Sem auth, quem
     // alcançasse o servidor geraria posts e queimaria a cota dos provedores.
     // O servidor é só de desenvolvimento (npm run dev), mas a guarda garante
     // que, mesmo se algum dia for publicado, o endpoint não fique aberto:
