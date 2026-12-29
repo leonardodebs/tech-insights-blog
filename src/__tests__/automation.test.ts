@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validatePost, validatePostDetailed, mapCategory, findEmDashFields, stripEmDash, pickTargetCategory, extractSourceUrls } from "../services/automation";
+import { validatePost, validatePostDetailed, mapCategory, findEmDashFields, stripEmDash, pickTargetCategory, extractSourceUrls, findLanguageIssues } from "../services/automation";
 
 describe("validatePost", () => {
   const validContent = `## O que está acontecendo
@@ -286,5 +286,40 @@ describe("stripEmDash", () => {
   it("preserva texto que já está sem travessão", () => {
     const limpo = "Texto normal, com vírgulas e pontos. Nada a mudar.";
     expect(stripEmDash(limpo)).toBe(limpo);
+  });
+});
+
+describe("findLanguageIssues", () => {
+  it("aceita português com termos técnicos e fontes em inglês", () => {
+    expect(findLanguageIssues({
+      title: "Sistemas de AI Detection and Response para a Governança em Runtime",
+      content: "O time de plataforma adotou Policy as Code para o cluster.\n\n## Fontes\n[Fonte: LWN] [The state of the kernel and the road to the next release](https://lwn.net/x)",
+    })).toEqual([]);
+  });
+
+  it("aponta título em inglês mesmo com o texto em português", () => {
+    const problemas = findLanguageIssues({
+      title: "Self-hosting open-weight LLMs for observability: privacy benefits versus infrastructure overhead",
+      content: "Os modelos de peso aberto permitem que as equipes rodem agentes no próprio datacenter.",
+    });
+    expect(problemas).toHaveLength(1);
+    expect(problemas[0]).toContain('"title"');
+  });
+
+  it("aponta texto metade em inglês", () => {
+    expect(findLanguageIssues({
+      content: "Rebasing and handling a deprecation are two sides of the same equation. Revise as políticas de assinatura para garantir a auditoria.",
+    })).toHaveLength(1);
+  });
+
+  it("aponta texto longo sem acentos", () => {
+    const frase = "A evolucao da infraestrutura exige a transicao de scripts para sistemas baseados em intencao. ";
+    const problemas = findLanguageIssues({ content: frase.repeat(5) });
+    expect(problemas).toHaveLength(1);
+    expect(problemas[0]).toContain("sem acentos");
+  });
+
+  it("não quebra com resultado vazio", () => {
+    expect(findLanguageIssues(undefined)).toEqual([]);
   });
 });
