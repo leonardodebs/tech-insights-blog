@@ -233,7 +233,7 @@ export function findLanguageIssues(result: Record<string, unknown> | null | unde
 
     if (ingles > portugues * 0.25) {
       problemas.push(`O campo "${campo}" tem trechos em inglês. Escreva tudo em português do Brasil.`);
-    } else if (texto.length >= 300 && contar(texto, /[áàâãéêíóôõúç]/gi) / texto.length < 0.003) {
+    } else if (texto.length >= 800 && contar(texto, /[áàâãéêíóôõúç]/gi) / texto.length < 0.003) {
       problemas.push(`O campo "${campo}" está sem acentos. Use a acentuação correta do português.`);
     }
   }

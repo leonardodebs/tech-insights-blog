@@ -314,7 +314,7 @@ describe("findLanguageIssues", () => {
 
   it("aponta texto longo sem acentos", () => {
     const frase = "A evolucao da infraestrutura exige a transicao de scripts para sistemas baseados em intencao. ";
-    const problemas = findLanguageIssues({ content: frase.repeat(5) });
+    const problemas = findLanguageIssues({ content: frase.repeat(10) });
     expect(problemas).toHaveLength(1);
     expect(problemas[0]).toContain("sem acentos");
   });
