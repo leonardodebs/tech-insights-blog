@@ -203,6 +203,44 @@ export function validatePost(content: string | undefined, allowedUrls?: string[]
 
 const EM_DASH_FIELDS = ["title", "excerpt", "content", "linkedinCaption"] as const;
 
+const PALAVRAS_EM_INGLES = /(?<!\p{L})(the|and|of|with|that|is|are|to|for|from|while|how|why|your)(?!\p{L})/giu;
+const PALAVRAS_EM_PORTUGUES = /(?<!\p{L})(que|de|do|da|dos|das|em|no|na|para|com|por|uma|um|os|as|não|é|e|o|a)(?!\p{L})/giu;
+
+const contar = (texto: string, padrao: RegExp) => (texto.match(padrao) || []).length;
+
+/**
+ * Confere se o post está em português com acentos. O blog já publicou posts em
+ * inglês e um sem nenhum acento, porque nada no caminho verificava o idioma.
+ *
+ * Termos técnicos em inglês são normais aqui, então a conta usa só palavras de
+ * ligação. Código, URLs e a seção de fontes ficam fora: títulos de fontes são
+ * citados no idioma original.
+ */
+export function findLanguageIssues(result: Record<string, unknown> | null | undefined): string[] {
+  if (!result) return [];
+  const problemas: string[] = [];
+
+  for (const campo of EM_DASH_FIELDS) {
+    const valor = result[campo];
+    if (typeof valor !== "string") continue;
+
+    const texto = valor
+      .replace(/^##\s*Fontes[\s\S]*/im, "")
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/https?:\/\/\S+/g, "");
+    const ingles = contar(texto, PALAVRAS_EM_INGLES);
+    const portugues = contar(texto, PALAVRAS_EM_PORTUGUES);
+
+    if (ingles > portugues * 0.25) {
+      problemas.push(`O campo "${campo}" tem trechos em inglês. Escreva tudo em português do Brasil.`);
+    } else if (texto.length >= 800 && contar(texto, /[áàâãéêíóôõúç]/gi) / texto.length < 0.003) {
+      problemas.push(`O campo "${campo}" está sem acentos. Use a acentuação correta do português.`);
+    }
+  }
+
+  return problemas;
+}
+
 /** Travessão é banido em todos os campos de texto voltados ao leitor (regra de estilo). */
 export function findEmDashFields(result: Record<string, unknown> | null | undefined): string[] {
   if (!result) return [];
@@ -327,6 +365,7 @@ Escreva a análise técnica com foco nessa categoria. Adapte o ângulo das notí
 Escreva o post com base APENAS nas notícias selecionadas.
 
 ⚠️ REGRAS CRÍTICAS (descumprimento = rejeição automática):
+- IDIOMA: escreva title, excerpt, content e linkedinCaption em português do Brasil, com todos os acentos. As notícias podem vir em inglês; traduza as ideias. Só nomes de produtos, termos técnicos consagrados e títulos das fontes ficam em inglês.
 - PROIBIDO: "está crescendo", "cada vez mais", "é importante", "vem ganhando espaço", "está revolucionando", "revolucionário", "inovadora", "líder de mercado"
 - PROIBIDO usar travessão (—) em QUALQUER campo (title, excerpt, content, linkedinCaption). Use vírgula, ponto ou reescreva a frase.
 - MÍNIMO de 1500 caracteres
@@ -541,7 +580,7 @@ export async function runAutomation(targetCategory?: string | null) {
     // Validar contra o conjunto maior pega a invenção real (URL que não existe
     // em feed nenhum) sem reprovar por engano uma URL legítima.
     const validation = validatePostDetailed(result?.content, contextUrls);
-    const reasons = [...validation.reasons];
+    const reasons = [...validation.reasons, ...findLanguageIssues(result)];
 
     if (reasons.length === 0) {
       lastResult = result;
