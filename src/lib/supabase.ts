@@ -1,9 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-// Os fallbacks usam || porque um secret ausente chega do Actions como texto vazio.
-export const chavePublica = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  || import.meta.env.VITE_SUPABASE_ANON_KEY) as string;
+export const chavePublica = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
 /**
  * Lock de auth DESLIGADO (pass-through).
